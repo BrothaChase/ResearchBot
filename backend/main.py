@@ -2,6 +2,7 @@ import logging
 from fastapi import FastAPI
 from backend.models import SearchRequest
 from backend.sources.hackernews import search_hackernews
+from backend.sources.arxiv import search_arxiv
 
 logging.basicConfig(
     level=logging.INFO,
@@ -21,11 +22,13 @@ def about():
 
 @app.post("/search")
 def search(request:SearchRequest):
- results = search_hackernews(request.query, request.limit)
+ hn_results = search_hackernews(request.query, request.limit)
+ arxiv_results = search_arxiv(request.query, request.limit)
+ 
  return {
   "query":request.query, 
   "limit": request.limit, 
-  "results": results
- 
+  "results": hn_results + arxiv_results # combine results from both sources
   }
+ 
  
