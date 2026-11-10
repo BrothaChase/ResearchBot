@@ -1,10 +1,12 @@
 import datetime
-
 import httpx
+import logging
 import xml.etree.ElementTree as ET
 from backend.models import ResearchResult
 
 ARXIV_SEARCH_URL = "https://export.arxiv.org/api/query"
+
+logger = logging.getLogger(__name__) # recieve or create a logger 
 
 def search_arxiv(query: str, limit: int):
     search_parameters = {
@@ -13,14 +15,25 @@ def search_arxiv(query: str, limit: int):
         "max_results": limit
     }
 
-    response = httpx.get(
-        ARXIV_SEARCH_URL,
-        params=search_parameters,
-        timeout=15.0
-    )
+    try:
+        response = httpx.get(
+          ARXIV_SEARCH_URL,
+          params=search_parameters,
+          timeout=15.0
+      )
+        response.raise_for_status()
 
-    response.raise_for_status()
+    except httpx.TimeoutException:
+           logger.warning("arXiv request timed out")
+           return []
 
+    except httpx.HTTPStatusError as error:
+        logger.error("arXiv HTTP error: %s", error.response.status_code)
+        return []
+
+    except httpx.HTTPError as error:
+           logger.error("arXiv request failed: %s", error)
+           return []
     
   
     print(response.status_code)
@@ -30,9 +43,15 @@ def search_arxiv(query: str, limit: int):
     namespaces = {
         "atom": "http://www.w3.org/2005/Atom",
     }
+
+    try:
+        # Parse the XML response and extract the paper title
+         root = ET.fromstring(response.text) # parse the XML response
+
+    except ET.ParseError as error:
+         logger.error("Invalid arXiv XML: %s", error)
+         return []
     
-     # Parse the XML response and extract the paper title
-    root = ET.fromstring(response.text) # parse the XML response
     entries = root.findall("atom:entry", namespaces) # find all entries in the XML response
 
     results = []
@@ -111,18 +130,3 @@ def search_arxiv(query: str, limit: int):
      print("Current results count:", len(results))
 
     return results
-
-# ----- temporary test code to verify the function works ------- #
-
-# search_arxiv("machine learning", 1)
-
-# papers = search_arxiv("machine learning", 2)
-
-# print("Number of papers:", len(papers))
-
-# for paper in papers:
-  # print(paper.model_dump(mode="json"))  # Print the paper details in JSON format
-
-
-
-

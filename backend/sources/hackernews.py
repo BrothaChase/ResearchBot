@@ -3,7 +3,7 @@ import logging
 from backend.models import ResearchResult
 
 HN_SEARCH_URL = "https://hn.algolia.com/api/v1/search"
-logger = logging.getLogger(__name__) # recieve or create a logger 
+logger = logging.getLogger(__name__) # recieve or create a logger
 
 # normalize the hits into a list of ResearchResult objects
 def normalize_hits(hits):
@@ -50,6 +50,10 @@ def search_hackernews(query: str, limit: int):
        logger.warning("Hacker News request timed out")
        return []
 
+    except httpx.HTTPStatusError as error:
+            logger.error("Hacker News HTTP error: %s", error.response.status_code)
+            return []
+
     except httpx.HTTPError as error:
        logger.error("Hacker News request failed: %s", error)
        return [] # return empty list on failure & immediately exit the function
@@ -60,8 +64,3 @@ def search_hackernews(query: str, limit: int):
     
     results = normalize_hits(hits)
     return results
-
-
-# temporary test code to verify the function works
-results = search_hackernews("machine learning", 2);
-print(results);
