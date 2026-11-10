@@ -1,5 +1,8 @@
+import datetime
+
 import httpx
 import xml.etree.ElementTree as ET
+from backend.models import ResearchResult
 
 ARXIV_SEARCH_URL = "https://export.arxiv.org/api/query"
 
@@ -32,6 +35,8 @@ def search_arxiv(query: str, limit: int):
     root = ET.fromstring(response.text) # parse the XML response
     entries = root.findall("atom:entry", namespaces) # find all entries in the XML response
 
+    results = []
+    
     for entry in entries:
       
      # URL extraction
@@ -86,45 +91,38 @@ def search_arxiv(query: str, limit: int):
 
         if cleaned_date:
            published_date = cleaned_date
+           published_date = datetime.datetime.fromisoformat(published_date.replace("Z", "+00:00")) # convert str to datetime object
            print("Published On:", published_date)
      else:
            print("No Date")
-        
+
+
+     paper = ResearchResult(
+      title=title,
+       authors=authors,
+       url=paper_url,
+       source="arxiv",
+       published_at=published_date,
+       points=None,
+        score=0
+    )
+     results.append(paper)
+     print("Added paper:", paper.title)
+     print("Current results count:", len(results))
+
+    return results
+
+# ----- temporary test code to verify the function works ------- #
+
 # search_arxiv("machine learning", 1)
 
+# papers = search_arxiv("machine learning", 2)
 
-test_xml = """
-<feed xmlns="http://www.w3.org/2005/Atom">
-    <entry>
-        <id>https://arxiv.org/abs/1234.56789</id>
-    </entry>
-    <entry>
-        <id>   </id>
-    </entry>
-     <entry>
-       
-  </entry>
-    <entry>
-        <id>https://arxiv.org/abs/9876.54321</id>
-    </entry>
+# print("Number of papers:", len(papers))
 
-</feed>
-"""
+# for paper in papers:
+  # print(paper.model_dump(mode="json"))  # Print the paper details in JSON format
 
-test_entry = ET.fromstring(test_xml) 
 
-test_namespaces = {
-    "atom": "http://www.w3.org/2005/Atom"
-}
 
-for entry in test_entry.findall("atom:entry", test_namespaces):
-    paper_url = None
-    id_element = entry.find("atom:id", test_namespaces)
-    
-    if id_element is not None and id_element.text:
-        paper_url = id_element.text.strip()
 
-    if not paper_url:
-         continue
-        
-    print("Test Paper URL:", paper_url)
