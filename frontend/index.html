@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Search Hacker News and arXiv from one simple research dashboard."
+    />
+    <title>ResearchBot</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="ResearchBot home">
+          <span class="brand-mark" aria-hidden="true">R</span>
+          <span>ResearchBot</span>
+        </a>
+        <span class="source-label">Hacker News + arXiv</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Research discovery, simplified</p>
+        <h1 id="page-title">Find useful tech writing in one search.</h1>
+        <p class="intro-copy">
+          Search current conversations from Hacker News and academic papers from
+          arXiv. ResearchBot normalizes both sources into one readable feed.
+        </p>
+      </section>
+
+      <form class="search-form" id="search-form">
+        <div class="query-field">
+          <label for="query">What are you researching?</label>
+          <input
+            id="query"
+            name="query"
+            type="search"
+            minlength="1"
+            maxlength="200"
+            placeholder="Try: AI agents, cybersecurity, or databases"
+            required
+            autofocus
+          />
+        </div>
+        <div class="limit-field">
+          <label for="limit">Per source</label>
+          <select id="limit" name="limit">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+          </select>
+        </div>
+        <button type="submit" id="search-button">Search</button>
+      </form>
+
+      <div class="examples" aria-label="Example searches">
+        <span>Try an example:</span>
+        <button type="button" data-query="AI agents">AI agents</button>
+        <button type="button" data-query="database systems">Database systems</button>
+        <button type="button" data-query="cybersecurity">Cybersecurity</button>
+      </div>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">Combined results</p>
+            <h2 id="results-title">Ready when you are</h2>
+          </div>
+          <span id="result-count"></span>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">
+          Enter a topic above to search both sources.
+        </p>
+        <div class="results-grid" id="results"></div>
+      </section>
+    </main>
+  </body>
+</html>

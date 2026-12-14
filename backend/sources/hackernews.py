@@ -6,6 +6,7 @@ HN_SEARCH_URL = "https://hn.algolia.com/api/v1/search"
 logger = logging.getLogger(__name__) # recieve or create a logger
 
 # normalize the hits into a list of ResearchResult objects
+# hits - a list of dictionaries, each representing a search result from Hacker News
 def normalize_hits(hits):
   
  results = []
