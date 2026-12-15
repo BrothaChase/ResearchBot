@@ -8,7 +8,7 @@ ARXIV_SEARCH_URL = "https://export.arxiv.org/api/query"
 
 logger = logging.getLogger(__name__) # recieve or create a logger 
 
-def search_arxiv(query: str, limit: int):
+async def search_arxiv(query: str, limit: int):
     search_parameters = {
         "search_query": f"all:{query}",
         "start": 0,
@@ -16,7 +16,8 @@ def search_arxiv(query: str, limit: int):
     }
 
     try:
-        response = httpx.get(
+     async with httpx.AsyncClient() as client:
+        response = await client.get(
           ARXIV_SEARCH_URL,
           params=search_parameters,
           timeout=15.0
@@ -34,10 +35,6 @@ def search_arxiv(query: str, limit: int):
     except httpx.HTTPError as error:
            logger.error("arXiv request failed: %s", error)
            return []
-    
-  
-    print(response.status_code)
-    print(response.text[:500])
 
    # Define the XML namespaces used in the response
     namespaces = {
@@ -68,7 +65,6 @@ def search_arxiv(query: str, limit: int):
      if not paper_url:
          continue
             
-     print("Paper URL:", paper_url)
 
      # title extraction
      title_element = entry.find("atom:title", namespaces)
@@ -80,7 +76,7 @@ def search_arxiv(query: str, limit: int):
         if cleaned_title:
           title = cleaned_title 
         
-     print("Paper title:", title)
+     
      
     # Author(s) extraction
      author_elements = entry.findall("atom:author", namespaces)
@@ -99,9 +95,9 @@ def search_arxiv(query: str, limit: int):
      if not authors:
          authors = ["Unknown"]
 
-     print("Authors:", authors)
+   
 
-     # published date
+     # extract the published date
      published_element = entry.find("atom:published", namespaces)
      published_date = None
 
@@ -111,11 +107,12 @@ def search_arxiv(query: str, limit: int):
         if cleaned_date:
            published_date = cleaned_date
            published_date = datetime.datetime.fromisoformat(published_date.replace("Z", "+00:00")) # convert str to datetime object
-           print("Published On:", published_date)
+           
      else:
            print("No Date")
 
 
+ # adds the paper to the results list
      paper = ResearchResult(
       title=title,
        authors=authors,
@@ -126,7 +123,6 @@ def search_arxiv(query: str, limit: int):
         score=0
     )
      results.append(paper)
-     print("Added paper:", paper.title)
-     print("Current results count:", len(results))
+    
 
     return results

@@ -8,7 +8,9 @@ from fastapi.staticfiles import StaticFiles
 from backend.models import SearchRequest
 from backend.sources.arxiv import search_arxiv
 from backend.sources.hackernews import search_hackernews
+import asyncio
 
+# logging configuration for the entire application
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
@@ -33,14 +35,19 @@ def about():
         "description": "Daily dose of research from various sources.",
     }
 
-
+# concurrently search both sources and return results
 @app.post("/search")
-def search(request: SearchRequest):
+async def search(request: SearchRequest):
     hn_results = search_hackernews(request.query, request.limit)
     arxiv_results = search_arxiv(request.query, request.limit)
-
+   
+    hn_results, arxiv_results = await asyncio.gather(hn_results, arxiv_results)
+    
     return {
         "query": request.query,
         "limit": request.limit,
         "results": hn_results + arxiv_results,
+  
     }
+
+

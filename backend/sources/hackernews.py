@@ -30,15 +30,16 @@ def normalize_hits(hits):
 
 
 # get raw data
-def search_hackernews(query: str, limit: int):
+async def search_hackernews(query: str, limit: int):
     search_parameters = {
         "query": query,
         "hitsPerPage": limit
     }
     
     try:      
+     async with httpx.AsyncClient() as client:
       # talk to hacker news api and get results
-     response = httpx.get(
+      response = await client.get(
         HN_SEARCH_URL, 
         params=search_parameters,
         timeout=5.0
