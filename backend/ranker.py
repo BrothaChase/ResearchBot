@@ -21,8 +21,8 @@ def calculate_relevance(query: str, title: str) -> float:
    
     matches = len(common_tokens)
    
-    percentage = (matches / len(tokenized_query) * 100) 
-    return percentage 
+    relevance_score = (matches / len(tokenized_query) * 100) 
+    return relevance_score 
 
 
 SECONDS_PER_DAY = 86400
@@ -50,3 +50,14 @@ def calculate_recency(published_at: datetime | None, half_life: int = 365) -> fl
      # calculate the recency score using exponential decay formula
     recency_score = 100 * 0.5 ** (fraction_days / half_life)
     return recency_score
+
+def calulate_weighted_score(relevance_score: float, recency_score: float, recency_weight: float = 0.3, relevance_weight: float = 0.7) -> float:
+
+  if not (0.0 <= recency_weight <= 1.0):
+    raise ValueError("Recency weight must be between 0 and 1.")
+
+  if not (0.0 <= relevance_weight <= 1.0):
+    raise ValueError("Relevance weight must be between 0 and 1.")
+
+  score = (recency_score * recency_weight ) + (relevance_score * relevance_weight)
+  return score
