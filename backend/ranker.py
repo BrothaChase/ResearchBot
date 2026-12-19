@@ -1,5 +1,6 @@
 import re
 from datetime import datetime,timezone
+import math
 
 def tokenize(text: str) -> set[str]:
     lower_cased_text = text.lower()
@@ -51,13 +52,22 @@ def calculate_recency(published_at: datetime | None, half_life: int = 365) -> fl
     recency_score = 100 * 0.5 ** (fraction_days / half_life)
     return recency_score
 
-def calulate_weighted_score(relevance_score: float, recency_score: float, recency_weight: float = 0.3, relevance_weight: float = 0.7) -> float:
+def calculate_weighted_score(relevance_score: float, recency_score: float, relevance_weight: float = 0.7, recency_weight: float = 0.3) -> float:
 
-  if not (0.0 <= recency_weight <= 1.0):
-    raise ValueError("Recency weight must be between 0 and 1.")
-
-  if not (0.0 <= relevance_weight <= 1.0):
-    raise ValueError("Relevance weight must be between 0 and 1.")
-
+  if not (0.0 <= relevance_weight <= 1.0 and 0.0 <= recency_weight <= 1.0 ):
+    raise ValueError("Recency weight and Relevance weight must be between 0 and 1.")
+  
+  if not math.isclose(recency_weight + relevance_weight, 1):
+      raise ValueError("Sum of both weights must equal exactly to 1")
+  
   score = (recency_score * recency_weight ) + (relevance_score * relevance_weight)
   return score
+
+
+
+
+
+
+
+
+
