@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 from backend.models import ResearchResult
 import math
 
-def rank_results(query: str, articles: list[ResearchResult]) -> list[ResearchResult]:
+def ranked_results(query: str, articles: list[ResearchResult]) -> list[ResearchResult]:
     for article in articles:
         stored_relevance = calculate_relevance(query,article.title)
         stored_recency = calculate_recency(article.published_at)
@@ -12,8 +12,8 @@ def rank_results(query: str, articles: list[ResearchResult]) -> list[ResearchRes
         weighted_score = calculate_weighted_score(stored_relevance, stored_recency)
         article.score = weighted_score
      
-         
-    ranked_articles = sorted(articles, key=lambda article: article.score, reverse=True) # sort articles by score in descending order
+         # sort articles by score in descending order
+    ranked_articles = sorted(articles, key=lambda article: article.score, reverse=True) 
 
     return ranked_articles
 

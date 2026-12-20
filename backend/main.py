@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.models import SearchRequest
 from backend.sources.arxiv import search_arxiv
 from backend.sources.hackernews import search_hackernews
+from backend.ranker import ranked_results
 import asyncio
 
 # logging configuration for the entire application
@@ -42,11 +43,15 @@ async def search(request: SearchRequest):
     arxiv_results = search_arxiv(request.query, request.limit)
    
     hn_results, arxiv_results = await asyncio.gather(hn_results, arxiv_results)
+   
+    combined_lists = hn_results + arxiv_results
+   
+    ranked_list = ranked_results(request.query,combined_lists)
     
     return {
         "query": request.query,
         "limit": request.limit,
-        "results": hn_results + arxiv_results,
+        "results": ranked_list,
   
     }
 
