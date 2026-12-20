@@ -1,6 +1,21 @@
 import re
 from datetime import datetime,timezone
+from backend.models import ResearchResult
 import math
+
+def rank_results(query: str, articles: list[ResearchResult]) -> list[ResearchResult]:
+    for article in articles:
+        stored_relevance = calculate_relevance(query,article.title)
+        stored_recency = calculate_recency(article.published_at)
+
+       
+        weighted_score = calculate_weighted_score(stored_relevance, stored_recency)
+        article.score = weighted_score
+     
+         
+    ranked_articles = sorted(articles, key=lambda article: article.score, reverse=True) # sort articles by score in descending order
+
+    return ranked_articles
 
 def tokenize(text: str) -> set[str]:
     lower_cased_text = text.lower()
@@ -56,17 +71,13 @@ def calculate_weighted_score(relevance_score: float, recency_score: float, relev
 
   if not (0.0 <= relevance_weight <= 1.0 and 0.0 <= recency_weight <= 1.0 ):
     raise ValueError("Recency weight and Relevance weight must be between 0 and 1.")
-  
+
+  # guard check to ensure the sum of weights equals 1
   if not math.isclose(recency_weight + relevance_weight, 1):
       raise ValueError("Sum of both weights must equal exactly to 1")
   
   score = (recency_score * recency_weight ) + (relevance_score * relevance_weight)
   return score
-
-
-
-
-
 
 
 

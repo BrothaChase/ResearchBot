@@ -16,5 +16,5 @@ class ResearchResult(BaseModel):
     source: str
     published_at: datetime | None = None
     points: int | None = None
-    score: int = 0
+    score: float = 0.0
     
