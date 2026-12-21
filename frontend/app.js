@@ -37,7 +37,6 @@ function createResultCard(item) {
     points.textContent = `${item.points} points`;
     top.append(points);
   }
-
   const heading = document.createElement("h3");
   const link = document.createElement("a");
   link.href = item.url;
@@ -46,14 +45,22 @@ function createResultCard(item) {
   link.textContent = item.title || "Untitled result";
   heading.append(link);
 
+  const score = document.createElement("span");
+  score.className = "ranking-score";
+
+  if (Number.isFinite(item.score)) {
+    score.textContent = `Score: ${item.score.toFixed(2)}%`;
+  }
+
   const meta = document.createElement("p");
   meta.className = "result-meta";
-  const authors = Array.isArray(item.authors) && item.authors.length
-    ? item.authors.slice(0, 3).join(", ")
-    : "Unknown author";
+  const authors =
+    Array.isArray(item.authors) && item.authors.length
+      ? item.authors.slice(0, 3).join(", ")
+      : "Unknown author";
   meta.textContent = `${authors} · ${formatDate(item.published_at)}`;
 
-  card.append(top, heading, meta);
+  card.append(top, heading, meta, score);
   return card;
 }
 
@@ -81,7 +88,8 @@ async function runSearch(query) {
     resultCount.textContent = `${items.length} result${items.length === 1 ? "" : "s"}`;
 
     if (!items.length) {
-      status.textContent = "No results found. Try a broader topic or another phrase.";
+      status.textContent =
+        "No results found. Try a broader topic or another phrase.";
       return;
     }
 
