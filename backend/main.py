@@ -9,6 +9,7 @@ from backend.models import SearchRequest
 from backend.sources.arxiv import search_arxiv
 from backend.sources.hackernews import search_hackernews
 from backend.ranker import ranked_results
+from backend.deduplicator import deduplicate_results
 import asyncio
 
 # logging configuration for the entire application
@@ -42,11 +43,13 @@ async def search(request: SearchRequest):
     hn_results = search_hackernews(request.query, request.limit)
     arxiv_results = search_arxiv(request.query, request.limit)
    
+   
     hn_results, arxiv_results = await asyncio.gather(hn_results, arxiv_results)
    
     combined_lists = hn_results + arxiv_results
-   
-    ranked_list = ranked_results(request.query,combined_lists)
+    
+    unique_list = deduplicate_results(combined_lists)
+    ranked_list = ranked_results(request.query,unique_list)
     
     return {
         "query": request.query,
