@@ -40,14 +40,25 @@ def about():
 # concurrently search both sources and return results
 @app.post("/search")
 async def search(request: SearchRequest):
-    hn_results = search_hackernews(request.query, request.limit)
-    arxiv_results = search_arxiv(request.query, request.limit)
-   
-   
-    hn_results, arxiv_results = await asyncio.gather(hn_results, arxiv_results)
-   
-    combined_lists = hn_results + arxiv_results
     
+    coroutines = []
+
+    if "hackernews" in request.sources:
+        hn_coroutine = search_hackernews(request.query, request.limit)
+        coroutines.append(hn_coroutine)
+
+    if "arxiv" in request.sources:
+       arxiv_coroutine = search_arxiv(request.query, request.limit)
+       coroutines.append(arxiv_coroutine)
+   
+    search_results = await asyncio.gather(*coroutines)
+        
+    combined_lists = []
+     
+    for source in search_results:
+           combined_lists.extend(source)
+
+
     unique_list = deduplicate_results(combined_lists)
     ranked_list = ranked_results(request.query,unique_list)
     
