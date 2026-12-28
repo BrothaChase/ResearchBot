@@ -6,6 +6,7 @@ const resultsTitle = document.querySelector("#results-title");
 const resultCount = document.querySelector("#result-count");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
+const sourceInputs = document.querySelectorAll('input[name="sources"]');
 
 function formatDate(value) {
   if (!value) return "Date unavailable";
@@ -65,11 +66,18 @@ function createResultCard(item) {
 }
 
 async function runSearch(query) {
+  const selectedSources = getSelectedSources();
+  if (selectedSources.length === 0) {
+    status.hidden = false;
+    status.textContent = "Please select at least one source.";
+    return;
+  }
+
   results.replaceChildren();
   resultCount.textContent = "";
   resultsTitle.textContent = `Searching for “${query}”`;
   status.hidden = false;
-  status.textContent = "Checking Hacker News and arXiv…";
+  status.textContent = "Checking selected sources…";
   searchButton.disabled = true;
   searchButton.textContent = "Searching…";
 
@@ -77,7 +85,11 @@ async function runSearch(query) {
     const response = await fetch("/search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query, limit: Number(limitInput.value) }),
+      body: JSON.stringify({
+        query,
+        sources: selectedSources,
+        limit: Number(limitInput.value),
+      }),
     });
     const payload = await response.json().catch(() => ({}));
 
@@ -103,6 +115,18 @@ async function runSearch(query) {
     searchButton.disabled = false;
     searchButton.textContent = "Search";
   }
+}
+
+function getSelectedSources() {
+  // convert all inputs into an array
+  const selectedSources = Array.from(sourceInputs);
+
+  const checkedSources = selectedSources.filter((source) => source.checked);
+
+  // get and turn source values into strings and map it to an array.
+  const sourceValues = checkedSources.map((source) => source.value);
+
+  return sourceValues;
 }
 
 form.addEventListener("submit", (event) => {

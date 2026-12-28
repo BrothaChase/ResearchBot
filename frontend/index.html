@@ -44,13 +44,37 @@
             autofocus
           />
         </div>
-        <div class="limit-field">
-          <label for="limit">Per source</label>
-          <select id="limit" name="limit">
-            <option value="3">3</option>
-            <option value="5" selected>5</option>
-            <option value="10">10</option>
-          </select>
+        <div class="filter-row">
+          <div class="source-options">
+            <label class="source-chip" for="source-chip-hackernews">
+              <input
+                type="checkbox"
+                id="source-chip-hackernews"
+                value="hackernews"
+                checked
+                name="sources"
+              />
+              <span>Hacker News</span>
+            </label>
+            <label class="source-chip" for="source-chip-arxiv">
+              <input
+                type="checkbox"
+                id="source-chip-arxiv"
+                value="arxiv"
+                checked
+                name="sources"
+              />
+              <span>arXiv</span>
+            </label>
+          </div>
+          <div class="limit-field">
+            <label for="limit">Per source</label>
+            <select id="limit" name="limit">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="10">10</option>
+            </select>
+          </div>
         </div>
         <button type="submit" id="search-button">Search</button>
       </form>
@@ -58,7 +82,9 @@
       <div class="examples" aria-label="Example searches">
         <span>Try an example:</span>
         <button type="button" data-query="AI agents">AI agents</button>
-        <button type="button" data-query="database systems">Database systems</button>
+        <button type="button" data-query="database systems">
+          Database systems
+        </button>
         <button type="button" data-query="cybersecurity">Cybersecurity</button>
       </div>
 
