@@ -1,20 +1,48 @@
-import datetime
 import httpx
 import logging
 import xml.etree.ElementTree as ET
 from backend.models import ResearchResult
+from datetime import datetime, UTC
+
+
 
 ARXIV_SEARCH_URL = "https://export.arxiv.org/api/query"
 
-logger = logging.getLogger(__name__) # recieve or create a logger 
+logger = logging.getLogger(__name__) # recieve or create a logger
 
-async def search_arxiv(query: str, limit: int):
+# helper to format user's query for accurate search & date filtering
+def build_search_query(query:str) -> str:
+   split_query_list = []
+   
+   split_query = query.split()
+
+   for word in split_query:
+       split_query_list.append(f"all:{word}")
+      
+ 
+   joined_queries = " AND ".join(split_query_list)
+      
+# seperate keywords from the date condition with parenthesis
+   return f"({joined_queries})"
+
+async def search_arxiv(query: str, limit: int, cutoff_date: datetime | None = None):
+
     search_parameters = {
-        "search_query": f"all:{query}",
+        "search_query": build_search_query(query),
         "start": 0,
         "max_results": limit
     }
 
+   # format cutoff date if given
+    if cutoff_date is not None: 
+      current_date = datetime.now(UTC)
+      formatted_cutoff_date = cutoff_date.strftime("%Y%m%d%H%M")
+      formatted_current_date = current_date.strftime("%Y%m%d%H%M")
+
+      search_parameters["search_query"] += f" AND submittedDate:[{formatted_cutoff_date} TO {formatted_current_date}]"
+
+    print(search_parameters)
+      
     try:
      async with httpx.AsyncClient() as client:
         response = await client.get(
@@ -106,7 +134,7 @@ async def search_arxiv(query: str, limit: int):
 
         if cleaned_date:
            published_date = cleaned_date
-           published_date = datetime.datetime.fromisoformat(published_date.replace("Z", "+00:00")) # convert str to datetime object
+           published_date = datetime.fromisoformat(published_date.replace("Z", "+00:00")) # convert str to datetime object
            
      else:
            print("No Date")
@@ -126,3 +154,11 @@ async def search_arxiv(query: str, limit: int):
     
 
     return results
+
+
+if __name__ == "__main__":
+    print(build_search_query("python"))
+    print(build_search_query("machine learning"))
+    print(build_search_query("AI agents security"))
+    print(build_search_query("machine   learning"))
+    print(build_search_query("  python  "))

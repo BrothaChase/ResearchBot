@@ -10,6 +10,7 @@ from backend.sources.arxiv import search_arxiv
 from backend.sources.hackernews import search_hackernews
 from backend.ranker import ranked_results
 from backend.deduplicator import deduplicate_results
+from backend.datefilter import calculate_cutoff_range
 import asyncio
 
 # logging configuration for the entire application
@@ -40,15 +41,16 @@ def about():
 # concurrently search both sources and return results
 @app.post("/search")
 async def search(request: SearchRequest):
+    cutoff_range = calculate_cutoff_range(request.date_range)
     
     coroutines = []
 
     if "hackernews" in request.sources:
-        hn_coroutine = search_hackernews(request.query, request.limit)
+        hn_coroutine = search_hackernews(request.query, request.limit, cutoff_range)
         coroutines.append(hn_coroutine)
 
     if "arxiv" in request.sources:
-       arxiv_coroutine = search_arxiv(request.query, request.limit)
+       arxiv_coroutine = search_arxiv(request.query, request.limit, cutoff_range)
        coroutines.append(arxiv_coroutine)
    
     search_results = await asyncio.gather(*coroutines)

@@ -9,7 +9,7 @@ class SearchRequest(BaseModel):
     query: str = Field(min_length= 1, max_length = 200)
     limit: int = Field(default= 10, ge= 1, le= 50)
     sources: set[Literal["hackernews", "arxiv"]] = Field(min_length=1, default_factory=lambda: {"hackernews", "arxiv" }) # default to all supported sources
-    date_range: Literal["any","day","week","month","year"] = "any" # default to "any" date_range if none selected
+    date_range: Literal["any","day","week","month","year"] = "any" # default to "any" date range if none selected
 
 class ResearchResult(BaseModel):
     title: str

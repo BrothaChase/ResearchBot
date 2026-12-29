@@ -1,6 +1,8 @@
 import httpx
 import logging
 from backend.models import ResearchResult
+from datetime import datetime
+
 
 HN_SEARCH_URL = "https://hn.algolia.com/api/v1/search"
 logger = logging.getLogger(__name__) # recieve or create a logger
@@ -30,15 +32,21 @@ def normalize_hits(hits):
 
 
 # get raw data
-async def search_hackernews(query: str, limit: int):
+async def search_hackernews(query: str, limit: int, cutoff_date: datetime | None = None ):
     search_parameters = {
         "query": query,
-        "hitsPerPage": limit
+        "hitsPerPage": limit,
     }
-    
+
+    if cutoff_date is not None:
+       cutoff_timestamp = int(cutoff_date.timestamp())
+       search_parameters["numericFilters"] = f"created_at_i>={cutoff_timestamp}"
+
+    print(search_parameters)
+   
     try:      
      async with httpx.AsyncClient() as client:
-      # talk to hacker news api and get results
+      # send request to hacker news api and get results
       response = await client.get(
         HN_SEARCH_URL, 
         params=search_parameters,
