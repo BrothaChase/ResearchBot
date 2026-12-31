@@ -7,6 +7,7 @@ const resultCount = document.querySelector("#result-count");
 const status = document.querySelector("#status");
 const results = document.querySelector("#results");
 const sourceInputs = document.querySelectorAll('input[name="sources"]');
+const dateRange = document.getElementById("date-from");
 
 function formatDate(value) {
   if (!value) return "Date unavailable";
@@ -89,6 +90,7 @@ async function runSearch(query) {
         query,
         sources: selectedSources,
         limit: Number(limitInput.value),
+        date_range: dateRange.value,
       }),
     });
     const payload = await response.json().catch(() => ({}));
